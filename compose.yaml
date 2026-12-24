@@ -1,0 +1,63 @@
+# Local self-host: docker compose up --build
+# Set POSTGRES_PASSWORD, SESSION_SECRET, and BOOTSTRAP_ADMIN_PASSWORD in a gitignored .env.
+# Postgres is published only on localhost. The default password "policrest" is rejected.
+name: policrest
+
+services:
+  db:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_USER: policrest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: policrest
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - policrest-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U policrest -d policrest"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: runtime
+    image: policrest:local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:24731:24731"
+    environment:
+      PORT: "24731"
+      DATABASE_URL: postgres://policrest:${POSTGRES_PASSWORD}@db:5432/policrest
+      DATABASE_AUTH: password
+      COOKIE_SECURE: "false"
+      PUBLIC_URL: http://127.0.0.1:24731
+      TRUST_PROXY: "false"
+      AI_PROVIDER: offline
+      LOCAL_AUTH: "true"
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?set BOOTSTRAP_ADMIN_PASSWORD in .env}
+      BOOTSTRAP_ADMINS: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.com}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:24731/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  policrest-db:

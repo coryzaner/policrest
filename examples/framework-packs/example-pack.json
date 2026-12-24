@@ -1,0 +1,11 @@
+{
+  "id": "example-internal",
+  "name": "Example internal controls",
+  "full": "Example organization control catalog",
+  "license": "Internal use only. Replace this file with a pack you are licensed to use.",
+  "source": "Operator-authored example",
+  "requirements": [
+    { "id": "EX-1", "title": "Access reviews are completed every quarter" },
+    { "id": "EX-2", "title": "Backups are restored in a documented test" }
+  ]
+}

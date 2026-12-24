@@ -1,0 +1,4 @@
+Contact: https://github.com/coryzaner/policrest-azure/security/advisories/new
+Expires: 2027-12-23T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://github.com/coryzaner/policrest-azure/blob/main/SECURITY.md

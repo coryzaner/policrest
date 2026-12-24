@@ -1,0 +1,24 @@
+name: publish-ghcr
+
+# Manual publish only. build.yml never pushes.
+# Logs in to ghcr.io with the built-in GITHUB_TOKEN. No PAT and no Actions secret.
+on:
+  workflow_dispatch:
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Publish the full git SHA and latest tags
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USERNAME: ${{ github.actor }}
+          GHCR_IMAGE: ghcr.io/${{ github.repository }}
+          # github.sha is the full 40-character commit. The script also tags latest.
+          GHCR_SHA: ${{ github.sha }}
+        run: ./scripts/publish-ghcr.sh

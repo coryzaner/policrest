@@ -1,0 +1,41 @@
+name: build
+
+# Builds and tests the image. Does not push to a registry and does not deploy.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-image:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_USER: policrest
+          POSTGRES_PASSWORD: policrest-ci-password
+          POSTGRES_DB: policrest_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U policrest -d policrest_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          DATABASE_URL: postgres://policrest:policrest-ci-password@127.0.0.1:5432/policrest_test
+          COOKIE_SECURE: "false"
+          POLICREST_TEST: "1"
+      - run: npm run build
+      - run: docker build -t policrest:ci .

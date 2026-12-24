@@ -1,0 +1,16 @@
+# Policrest Azure Developer CLI entry.
+# GitHub Actions builds the image only. Review the template before `azd up`.
+name: policrest
+metadata:
+  template: policrest@0.1.0
+services:
+  policrest:
+    project: .
+    language: ts
+    host: containerapp
+    docker:
+      path: ./Dockerfile
+      context: .
+infra:
+  provider: bicep
+  path: infra
